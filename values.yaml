@@ -1,0 +1,23 @@
+falcosidekick:
+  enabled: true
+  config:
+    loki:
+      host: http://loki.monitoring:3100
+
+customRules:
+  custom_rules.yaml: |
+    - rule: Execution of script from temporary directory
+      desc: Detecta execució de scripts des de directoris temporals (T1059 abuse)
+      condition: >
+        evt.type = execve and
+        proc.name in (bash, sh, dash, zsh, ash) and
+        (
+          proc.cmdline contains "/tmp" or
+          proc.cmdline contains "/var/tmp" or
+          proc.cmdline contains "/dev/shm"
+        )
+      output: >
+        Possible script execution from temp directory
+        (user=%user.name command=%proc.cmdline container=%container.name image=%container.image.repository)
+      priority: WARNING
+      tags: [mitre_execution, T1059, container]
